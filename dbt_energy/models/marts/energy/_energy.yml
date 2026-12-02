@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: mart_regional_renewable_daily
+    description: >
+      Daily regional electricity production (MWh), consumption (MWh), renewable coverage rates (%),
+      and spatial density enriched with PostGIS MultiPolygon geometries (EPSG:4326) and GiST index.
+      Ready for Streamlit, QGIS, and Power BI consumption.
+    columns:
+      - name: regional_daily_id
+        description: "Unique composite key (code_insee_region + '_' + date_paris)."
+        data_tests:
+          - not_null
+          - unique
+      - name: date_paris
+        description: "French operational calendar day (Europe/Paris)."
+        data_tests:
+          - not_null
+      - name: code_insee_region
+        description: "Official INSEE region code joined to stg_fr_regions."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_fr_regions')
+                field: code_insee_region
+      - name: region_name
+        description: "Official region name."
+        data_tests:
+          - not_null
+      - name: wind_mwh
+        description: "Daily wind electricity generation in MWh (sum of 15-min MW * 0.25)."
+        data_tests:
+          - not_null
+      - name: solar_mwh
+        description: "Daily solar electricity generation in MWh (sum of 15-min MW * 0.25)."
+        data_tests:
+          - not_null
+      - name: wind_solar_mwh
+        description: "Combined variable renewable generation (wind + solar) in MWh."
+        data_tests:
+          - not_null
+      - name: total_renewable_mwh
+        description: "Total renewable generation (wind + solar + hydro + bioenergy) in MWh."
+        data_tests:
+          - not_null
+      - name: consumption_mwh
+        description: "Daily regional electricity consumption in MWh."
+        data_tests:
+          - not_null
+      - name: wind_solar_coverage_pct
+        description: "Wind + solar share of regional daily consumption (%)."
+      - name: total_renewable_coverage_pct
+        description: "All renewables share of regional daily consumption (%)."
+      - name: wind_solar_density_mwh_per_1000km2
+        description: "Spatial wind+solar generation density per 1,000 km² (area from EPSG:2154)."
+      - name: geom
+        description: "PostGIS MultiPolygon geometry in EPSG:4326 (indexed with GiST)."
+        data_tests:
+          - not_null

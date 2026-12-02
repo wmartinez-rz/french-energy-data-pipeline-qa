@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw_energy
+    description: "Raw tables ingested from ODRE/RTE éCO2mix API and French metropolitan GeoJSON."
+    schema: raw
+    tables:
+      - name: eco2mix_regional
+        description: "15-minute regional electricity consumption and generation (MW) from ODRE/RTE."
+        config:
+          loaded_at_field: ingested_at
+          freshness:
+            warn_after: {count: 6, period: hour}
+            error_after: {count: 24, period: hour}
+      - name: fr_regions_geo
+        description: "French metropolitan administrative regions (13 regions, MultiPolygon EPSG:4326)."
+        config:
+          loaded_at_field: ingested_at

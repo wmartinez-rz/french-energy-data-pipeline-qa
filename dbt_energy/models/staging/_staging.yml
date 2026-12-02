@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: stg_eco2mix_regional
+    description: >
+      Cleaned, typed, and deduplicated 15-minute regional electricity observations from ODRE/RTE
+      éCO2mix. Normalizes UTC and Europe/Paris timestamps and enforces uniqueness on
+      (code_insee_region, measured_at_utc).
+    columns:
+      - name: eco2mix_record_id
+        description: "Deterministic surrogate key built from code_insee_region + UTC timestamp."
+        data_tests:
+          - not_null
+          - unique
+      - name: code_insee_region
+        description: "French INSEE region code (12 continental metropolitan regions)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["11", "24", "27", "28", "32", "44", "52", "53", "75", "76", "84", "93"]
+          - relationships:
+              arguments:
+                to: ref('stg_fr_regions')
+                field: code_insee_region
+      - name: measured_at_utc
+        description: "Measurement timestamp normalized to UTC (TIMESTAMPTZ)."
+        data_tests:
+          - not_null
+      - name: measured_at_paris
+        description: "Local French operational timestamp (Europe/Paris, handles CET/CEST)."
+        data_tests:
+          - not_null
+      - name: date_paris
+        description: "Operational French calendar date in Europe/Paris timezone."
+        data_tests:
+          - not_null
+      - name: consumption_mw
+        description: "Regional electricity consumption in MW."
+      - name: wind_mw
+        description: "Regional wind generation (éolien) in MW."
+      - name: solar_mw
+        description: "Regional solar photovoltaic generation (solaire) in MW."
+
+  - name: stg_fr_regions
+    description: >
+      Metropolitan French administrative regions (13 regions) with validated PostGIS MultiPolygon
+      geometries in EPSG:4326, metric area computed in RGF93 / Lambert-93 (EPSG:2154), and
+      interior anchor points (ST_PointOnSurface) for cartography.
+    columns:
+      - name: code_insee_region
+        description: "Official French INSEE region code (primary key)."
+        data_tests:
+          - not_null
+          - unique
+      - name: region_name
+        description: "Official region name."
+        data_tests:
+          - not_null
+          - unique
+      - name: is_continental_rte_grid
+        description: "True for the 12 continental regions covered by RTE éCO2mix; False for Corse (94)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [true, false]
+                quote: false
+      - name: area_km2
+        description: "Surface area in km² calculated in EPSG:2154 (Lambert-93)."
+        data_tests:
+          - not_null
+      - name: geom
+        description: "PostGIS MultiPolygon geometry in EPSG:4326 (WGS84)."
+        data_tests:
+          - not_null

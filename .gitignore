@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.local
+dbt_energy/profiles.yml
+
+# dbt artifacts
+dbt_energy/target/
+dbt_energy/dbt_packages/
+dbt_energy/logs/
+
+# Local data & exports
+data/
+*.csv
+*.parquet
+*.geojson
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

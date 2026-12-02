@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "french-energy-data-pipeline-qa"
+version = "0.1.0"
+description = "Reproducible ELT, PostGIS geospatial enrichment, and Data Quality pipeline for French regional electricity data (ODRE / RTE éCO2mix)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27.0,<1.0.0",
+    "psycopg[binary]>=3.2.0,<4.0.0",
+    "pydantic>=2.7.0,<3.0.0",
+    "pydantic-settings>=2.3.0,<3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0,<9.0.0",
+    "ruff>=0.6.0,<1.0.0",
+]
+dbt = [
+    "dbt-core>=1.9.0,<2.0.0",
+    "dbt-postgres>=1.9.0,<2.0.0",
+]
+app = [
+    "streamlit>=1.38.0,<2.0.0",
+    "plotly>=5.24.0,<6.0.0",
+    "pandas>=2.2.0,<3.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "app"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]

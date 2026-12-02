@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: mart_data_quality_audit
+    description: >
+      Daily regional Data Quality audit table measuring completeness against the 96 expected
+      15-minute intervals per day, null counts on core energy metrics, negative MW anomalies,
+      freshness latency, and an operational traffic-light quality status (OK / WARNING / CRITICAL).
+    columns:
+      - name: quality_audit_id
+        description: "Unique composite key (code_insee_region + '_' + date_paris)."
+        data_tests:
+          - not_null
+          - unique
+      - name: date_paris
+        description: "French operational calendar day (Europe/Paris)."
+        data_tests:
+          - not_null
+      - name: code_insee_region
+        description: "Official INSEE region code validated against stg_fr_regions."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_fr_regions')
+                field: code_insee_region
+      - name: region_name
+        description: "Official region name."
+        data_tests:
+          - not_null
+      - name: expected_intervals
+        description: "Expected number of 15-minute slots per standard day (96)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [96]
+                quote: false
+      - name: completeness_pct
+        description: "Percentage of valid 15-minute intervals out of 96 expected per day."
+        data_tests:
+          - not_null
+      - name: null_any_core_metric_count
+        description: "Count of 15-minute slots with NULL in consumption, wind, or solar MW."
+        data_tests:
+          - not_null
+      - name: anomaly_rows_count
+        description: "Count of 15-minute slots with MW < 0 (wind/solar) or consumption <= 0."
+        data_tests:
+          - not_null
+      - name: quality_status
+        description: "Operational quality verdict: OK, WARNING, or CRITICAL."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["OK", "WARNING", "CRITICAL"]
