@@ -1,12 +1,16 @@
 # French Energy Data Pipeline & Quality Observatory
 
 ![CI](https://github.com/wmartinez-rz/french-energy-data-pipeline-qa/actions/workflows/ci.yml/badge.svg)
+![Refresh Pipeline](https://github.com/wmartinez-rz/french-energy-data-pipeline-qa/actions/workflows/refresh_pipeline.yml/badge.svg)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B?logo=streamlit&logoColor=white)](https://french-energy-data-pipeline-app-py6pgtudb8uzc7nblk6klo.streamlit.app)
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![PostGIS](https://img.shields.io/badge/PostGIS-16--3.4-336791?logo=postgresql&logoColor=white)
 ![dbt](https://img.shields.io/badge/dbt--core-1.9%2B-FF694B?logo=dbt&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?logo=streamlit&logoColor=white)
 
 End-to-end, reproducible **ELT, PostGIS geospatial enrichment, and Data Quality Engineering** pipeline built on real French regional electricity data (**ODRE / RTE `éCO2mix`** — 15-minute resolution, no synthetic data).
+
+> **🚀 Live Interactive Dashboard (updated daily via GitHub Actions → Neon PostGIS → dbt):**  
+> **https://french-energy-data-pipeline-app-py6pgtudb8uzc7nblk6klo.streamlit.app**
 
 ---
 
