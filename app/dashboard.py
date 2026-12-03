@@ -258,13 +258,32 @@ def show_fig(fig: go.Figure) -> None:
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 
+def get_postgres_dsn() -> str:
+    """Resolve PostgreSQL DSN from Streamlit Cloud secrets (if set) or local `.env`."""
+    try:
+        secrets = st.secrets
+        if "DATABASE_URL" in secrets:
+            return str(secrets["DATABASE_URL"])
+        if "POSTGRES_HOST" in secrets:
+            host = secrets["POSTGRES_HOST"]
+            port = int(secrets.get("POSTGRES_PORT", 5432))
+            db = secrets["POSTGRES_DB"]
+            user = secrets["POSTGRES_USER"]
+            password = secrets["POSTGRES_PASSWORD"]
+            sslmode = secrets.get("POSTGRES_SSLMODE", "require")
+            return f"postgresql://{user}:{password}@{host}:{port}/{db}?sslmode={sslmode}"
+    except Exception:
+        pass
+    return get_settings().postgres_dsn
+
+
 # --------------------------------------------------------------------------------------
 # Data loading
 # --------------------------------------------------------------------------------------
 @st.cache_data(ttl=300, show_spinner="Chargement des marts PostGIS...")
 def load_energy_mart() -> tuple[pd.DataFrame, dict[str, Any]]:
     """Query daily regional renewable KPIs and PostGIS GeoJSON geometries."""
-    settings = get_settings()
+    dsn = get_postgres_dsn()
     query = """
     SELECT
         date_paris,
@@ -302,7 +321,7 @@ def load_energy_mart() -> tuple[pd.DataFrame, dict[str, Any]]:
     WHERE is_continental_rte_grid = TRUE
     ORDER BY code_insee_region;
     """
-    with psycopg.connect(settings.postgres_dsn) as conn, conn.cursor() as cur:
+    with psycopg.connect(dsn) as conn, conn.cursor() as cur:
         cur.execute(query)
         cols = [desc.name for desc in cur.description]
         df = pd.DataFrame(cur.fetchall(), columns=cols)
@@ -328,7 +347,7 @@ def load_energy_mart() -> tuple[pd.DataFrame, dict[str, Any]]:
 @st.cache_data(ttl=300, show_spinner="Chargement du mart d'audit qualité...")
 def load_quality_mart() -> pd.DataFrame:
     """Query daily regional Data Quality KPIs from `marts.mart_data_quality_audit`."""
-    settings = get_settings()
+    dsn = get_postgres_dsn()
     query = """
     SELECT
         date_paris,
@@ -355,7 +374,7 @@ def load_quality_mart() -> pd.DataFrame:
     FROM marts.mart_data_quality_audit
     ORDER BY date_paris DESC, region_name ASC;
     """
-    with psycopg.connect(settings.postgres_dsn) as conn, conn.cursor() as cur:
+    with psycopg.connect(dsn) as conn, conn.cursor() as cur:
         cur.execute(query)
         cols = [desc.name for desc in cur.description]
         df = pd.DataFrame(cur.fetchall(), columns=cols)

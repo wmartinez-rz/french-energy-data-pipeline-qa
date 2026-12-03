@@ -16,10 +16,11 @@ class Settings(BaseSettings):
     )
 
     postgres_host: str = Field(default="localhost")
-    postgres_port: int = Field(default=5432, ge=1, le=65535)
+    postgres_port: int = Field(default=5433, ge=1, le=65535)
     postgres_db: str = Field(default="energy_fr")
     postgres_user: str = Field(default="energy_user")
     postgres_password: str = Field(default="energy_dev_password")
+    postgres_sslmode: str = Field(default="prefer")
 
     eco2mix_api_url: str = Field(
         default=(
@@ -45,6 +46,7 @@ class Settings(BaseSettings):
         return (
             f"postgresql://{self.postgres_user}:{self.postgres_password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
+            f"?sslmode={self.postgres_sslmode}"
         )
 
 

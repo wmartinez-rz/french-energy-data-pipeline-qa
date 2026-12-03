@@ -10,5 +10,6 @@ dbt_energy:
       password: "{{ env_var('POSTGRES_PASSWORD', 'energy_dev_password') }}"
       dbname: "{{ env_var('POSTGRES_DB', 'energy_fr') }}"
       schema: public
+      sslmode: "{{ env_var('POSTGRES_SSLMODE', 'prefer') }}"
       threads: 4
       keepalives_idle: 0
